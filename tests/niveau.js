@@ -8,6 +8,18 @@ function runTests() {
   assert(new Set(ratedQuestions.map(question => question.q)).size === ratedQuestions.length, "Dubbele niveauvragen");
   assert(new Set(ratedExtraQuestions.map(question => question.q)).size === ratedExtraQuestions.length, "Dubbele extra niveauvragen");
   assert(questions.every(question => ratedQuestions.some(rated => rated.q === question.q && rated.lesson === question.lesson)), "Een schoolvraag ontbreekt bij de antwoordniveaus");
+  assert(questions.every(question => questionVariants.has(question.q)), "Een gewone schoolvraag mist een alternatieve formulering");
+  const variantSource = questions[0];
+  const originalRandom = Math.random;
+  try {
+    Math.random = () => 0.75;
+    const variedQuestion = varyQuestion(variantSource);
+    assert(variedQuestion.q !== variantSource.q && variedQuestion.a !== variantSource.a, "Een vraagvariant moet ook het goede antwoord anders formuleren");
+    assert(variedQuestion.originalQuestion === variantSource && variedQuestion.wrong === variantSource.wrong, "Een variant moet bij dezelfde vraag en afleiders blijven horen");
+    assert(varyQuestion(variantSource, "hoog") === variantSource, "Hoog gebruikt de aparte verzameling instinkvragen");
+  } finally {
+    Math.random = originalRandom;
+  }
   assert(extraQuestions.every(question => ratedExtraQuestions.some(rated => rated.q === question.q)), "Een extra vraag ontbreekt bij de antwoordniveaus");
   for (const question of extraQuestions) {
     assert(new Set(question.wrong).size === question.wrong.length && !question.wrong.includes(question.a), `${question.q}: ongeldige gemengde antwoorden`);

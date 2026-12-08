@@ -25,6 +25,17 @@ function shuffle(items) {
   return result;
 }
 
+function varyQuestion(question, difficulty = "gemengd") {
+  if (difficulty === "hoog") return question;
+  const variant = questionVariants.get(question.q);
+  if (!variant || Math.random() < 0.5) return question;
+  return { ...question, ...variant, originalQuestion: question };
+}
+
+function questionRound(pool, difficulty) {
+  return shuffle(pool.map(question => varyQuestion(question, difficulty)));
+}
+
 function grade(correct, total, level) {
   const exponent = { laag: 0.6, midden: 0.8, hoog: 1 }[level];
   return (1 + 9 * Math.pow(correct / total, exponent)).toFixed(1).replace(".", ",");
@@ -145,7 +156,7 @@ function start(mode, lessons, count = 0, level = "laag", difficulty = "gemengd",
   if (!pool.length || (mode === "test" && (count < 1 || count > pool.length))) {
     throw new Error("Kies lessen met genoeg vragen om te starten.");
   }
-  state = { screen: "quiz", mode, lessons, extras, pool, count, level, difficulty, name, testId: mode === "test" ? crypto.randomUUID() : null, queue: shuffle(pool), index: 0, answered: 0, correct: 0, records: [], selected: null, checked: false };
+  state = { screen: "quiz", mode, lessons, extras, pool, count, level, difficulty, name, testId: mode === "test" ? crypto.randomUUID() : null, queue: questionRound(pool, difficulty), index: 0, answered: 0, correct: 0, records: [], selected: null, checked: false };
   nextQuestion();
 }
 
@@ -164,8 +175,8 @@ function preparation() {
 function nextQuestion() {
   if (state.index === state.queue.length) {
     const previous = state.current;
-    state.queue = shuffle(state.pool);
-    if (state.queue.length > 1 && state.queue[0] === previous) {
+    state.queue = questionRound(state.pool, state.difficulty);
+    if (state.queue.length > 1 && (state.queue[0].originalQuestion || state.queue[0]) === (previous.originalQuestion || previous)) {
       [state.queue[0], state.queue[1]] = [state.queue[1], state.queue[0]];
     }
     state.index = 0;
