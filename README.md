@@ -11,7 +11,43 @@ docker run --rm -p 127.0.0.1:8000:8000 -v tijdreisclub-data:/data tijdreisclub
 
 Open [localhost:8000](http://localhost:8000). Stop de container met Ctrl+C. Afgeronde toetsen worden in de SQLite-database in het Docker-volume `tijdreisclub-data` bewaard; ze blijven bestaan na het stoppen, opnieuw bouwen of vervangen van de container. Gebruik steeds hetzelfde volume. Oefenrondes en afgebroken toetsen worden niet opgeslagen. De app werkt zonder internet; alleen de externe bronlinks hebben internet nodig.
 
-Lokaal zonder Docker kan ook: `python3 server.py`. De gegevens staan dan in `data/toetsen.sqlite3`; met `--data-dir` kun je een andere map kiezen. Het oude `python3 -m http.server` serveert alleen bestanden en kan geen toetsen opslaan.
+## Starten zonder Docker
+
+De app heeft Python 3.9 of nieuwer nodig en geen extra Python-pakketten. Voer de commando's uit vanuit de projectmap (de map met `server.py`).
+
+### Linux
+
+1. Controleer of Python beschikbaar is:
+
+   ```sh
+   python3 --version
+   ```
+
+   Installeer zo nodig Python 3 via de pakketbeheerder van je Linux-distributie.
+2. Start de app:
+
+   ```sh
+   python3 server.py
+   ```
+
+### Windows
+
+1. Installeer zo nodig Python 3.9 of nieuwer via [python.org](https://www.python.org/downloads/). Selecteer tijdens de installatie **Add python.exe to PATH** als die optie wordt getoond.
+2. Open PowerShell of Windows Terminal in de projectmap en controleer Python:
+
+   ```powershell
+   py --version
+   ```
+
+3. Start de app:
+
+   ```powershell
+   py server.py
+   ```
+
+   Als `py` niet beschikbaar is, gebruik dan `python server.py`.
+
+Open daarna [http://localhost:8000](http://localhost:8000) in je browser. Laat het terminalvenster open zolang je de app gebruikt; stop de server met Ctrl+C. Afgeronde toetsen worden lokaal opgeslagen in `data/toetsen.sqlite3`. Kies eventueel een andere gegevensmap met `--data-dir`, bijvoorbeeld `python3 server.py --data-dir /pad/naar/data` op Linux of `py server.py --data-dir "$env:USERPROFILE\tijdreisclub-data"` in PowerShell. De app bindt standaard alleen aan dit apparaat. Gebruik niet `python -m http.server`: die server kan geen toetsen opslaan.
 
 **Privacy:** namen en antwoorden worden lokaal opgeslagen. Het begeleidersoverzicht heeft geen wachtwoord en is bedoeld voor mensen die dit apparaat vertrouwen. De opgegeven Docker-poort is daarom alleen bereikbaar op het apparaat zelf; stel de app niet open voor internet of een gedeeld netwerk. Gebruik desgewenst een bijnaam. Verwijder toetsen via het begeleidersoverzicht en maak zelf een veilige back-up van het volume als de resultaten belangrijk zijn.
 
